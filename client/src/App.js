@@ -1,53 +1,93 @@
-import {useRef, useState, useEffect} from 'react'; 
-import './App.css';
-import {uploadFile} from './services/api';
+import { useRef, useState, useEffect } from "react";
+import "./App.css";
+import { uploadFile } from "./services/api";
 
 function App() {
-  const [file, setFile] = useState('');
-  const [result, setResult] = useState('');
+  const [file, setFile] = useState(null);
+  const [result, setResult] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const fileInputRef = useRef();
 
-  const logo = 'https://i.pinimg.com/originals/16/46/24/1646243661201a0892cc4b1a64fcbacf.jpg';
+  const logo =
+    "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1200&auto=format&fit=crop";
 
-  useEffect(()=>{
+  useEffect(() => {
     const getImage = async () => {
-      if(file){
+      if (file) {
+        setLoading(true);
+
         const data = new FormData();
         data.append("name", file.name);
         data.append("file", file);
 
-        let response = await uploadFile(data);
-        setResult(response.path);
+        try {
+          let response = await uploadFile(data);
+          setResult(response.path);
+        } catch (error) {
+          console.log(error);
+        }
+
+        setLoading(false);
       }
-    }
+    };
+
     getImage();
-  }, [file])
+  }, [file]);
 
   const onUploadClick = () => {
     fileInputRef.current.click();
-  }
-
+  };
 
   return (
-    <div className='container'>
-      <img src={logo} alt='banner'/>
-      <div className='wrapper'>
-        <h1>Simple File Sharing App!</h1>
-        <p>Upload and share the download link.</p>
+  <div className="container">
+    <img src={logo} alt="banner" className="background" />
 
-        <button onClick={() => onUploadClick()}>Upload</button>
-        <input 
+    <div className="overlay"></div>
+
+    <div className="card">
+
+      <div className="header">
+        <h1>CloudShare</h1>
+
+        <p className="subtitle">
+          Plateforme distribuée de partage et de traitement de fichiers
+        </p>
+      </div>
+
+      <div className="upload-box">
+        <div className="upload-icon">☁️</div>
+
+        <p className="file-text">
+          {file
+            ? file.name
+            : "Sélectionnez un fichier à partager"}
+        </p>
+
+        <button onClick={onUploadClick}>
+          {loading ? "Upload..." : "Uploader un fichier"}
+        </button>
+
+        <input
           type="file"
           ref={fileInputRef}
-          style={{display: 'none'}}
+          style={{ display: "none" }}
           onChange={(e) => setFile(e.target.files[0])}
         />
-
-        <a href={result} target="_blank">{result}</a>
       </div>
+
+      {result && (
+        <div className="result-box">
+          <p className="result-title">Lien de téléchargement</p>
+
+          <a href={result} target="_blank" rel="noreferrer">
+            {result}
+          </a>
+        </div>
+      )}
     </div>
-  );
+  </div>
+);
 }
 
 export default App;
