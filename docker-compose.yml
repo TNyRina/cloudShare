@@ -1,0 +1,20 @@
+services:
+
+  backend:
+    build: ./server
+    ports:
+      - "8000:8000"
+    environment:
+      - mongodb+srv://${DB_USERNAME}:${DB_PASSWORD}@cluster0.2z2tw5c.mongodb.net/?appName=Cluster0
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    env_file:
+      - .env
+
+  frontend:
+    build: ./client
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
